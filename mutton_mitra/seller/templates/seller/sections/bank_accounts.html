@@ -1,0 +1,41 @@
+
+
+<div class="d-flex justify-content-between py-2">
+    <h2>Bank Accounts</h2>
+    <a href="{% url 'seller:manage_bank_accounts' %}" class="btn btn-outline-primary ">
+      <i class="bi bi-pencil-square "></i> Manage Bank Account
+    </a>
+</div>
+{% if bank_accounts %}
+    <table class="table" >
+        <thead >
+            <tr>
+                <th>Bank Name</th>
+                <th>Account Number</th>
+                <th>IFSC Code</th>
+                <th>Status</th>
+                <th>Primary</th>
+                
+            </tr>
+        </thead>
+        <tbody>
+            {% for account in bank_accounts %}
+                <tr>
+                    <td>{{ account.bank_name }}</td>
+                    <td>{{ account.mask_account_number }}</td>
+                    <td>{{ account.ifsc_code }}</td>
+                    <td>{{ account.get_status_display }} </td>
+                    <td>{{ account.is_primary|yesno:"Yes,No" }}</td>
+                    
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>No bank accounts added yet.</p>
+{% endif %}
+
+
+
+  
+  

@@ -1,0 +1,38 @@
+{% load static %}
+
+<div class="container mt-5 mb-2">
+  <div class="card border-0 shadow-sm rounded-3 ">
+    <div class="card-body p-5">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary  ">Manage Daily Prices</h2>
+        <a href="{% url 'seller:manage_prices' %}" class="btn btn-outline-primary btn-md">
+          <i class="bi bi-pencil-square me-2"></i> Edit Prices
+        </a>
+      </div>
+
+      <!-- Current Price -->
+      <div class="mb-4">
+        <label class="form-label text-muted fw-semibold">Current Price</label>
+        <div class="d-flex align-items-center bg-light border rounded-3 p-3">
+          <i class="bi bi-currency-rupee text-success fs-4 me-2"></i>
+          <span class="fs-4 fw-bold">{{ form.current_price.value }}</span>
+        </div>
+      </div>
+
+      <!-- Discounts -->
+      <h4 class="text-secondary mt-5 mb-3">Discounts for Advance Booking</h4>
+      <div class="row">
+        {% for item in day_fields %}
+        <div class="col-md-6 mb-4">
+          <label class="form-label text-muted">{{ item.label }}</label>
+          <div class="d-flex align-items-center bg-light border rounded-3 p-3">
+            <i class="bi bi-percent text-primary fs-4 me-2"></i>
+            <span class="fs-5 fw-semibold">{{ item.field.value }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+

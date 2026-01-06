@@ -1,0 +1,204 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ product.name }} - Mutton Mitra</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" 
+          rel="stylesheet" 
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" 
+          crossorigin="anonymous">
+    <!-- Video.js for live stream -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/video.js/7.20.3/video-js.min.css" rel="stylesheet" />
+    <style>
+        :root {
+            --background: #f8f9fa;
+            --text-color: #333333;
+            --card-bg: #ffffff;
+            --primary-color: #0d6efd;
+        }
+
+        [data-theme="dark"] {
+            --background: #1a1a1a;
+            --text-color: #ffffff;
+            --card-bg: #2c2c2c;
+            --primary-color: #0d6efd;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #F1E3D3;
+            color: var(--text-color);
+            padding: 20px;
+        }
+
+        .product-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 20px;
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            
+        }
+
+        .thumbnail-container {
+            float: left;
+            width: 40%;
+            padding-right: 15px;
+        }
+
+        .thumbnail {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+
+        .video-js {
+            width: 100%;
+            height: 0;
+            padding-bottom: 56.25%; /* 16:9 aspect ratio */
+            position: relative;
+        }
+
+        .video-js video {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        .photos-container {
+            float: right;
+            width: 60%;
+            padding-left: 15px;
+        }
+
+        .main-photo {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            object-fit: cover;
+            max-height: 400px;
+        }
+
+        .details-container {
+            clear: both;
+            padding-top: 20px;
+        }
+
+        .product-details {
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            border: none;
+            padding: 10px 20px;
+            font-size: 1rem;
+            border-radius: 5px;
+        }
+
+        .btn-primary:hover {
+            background-color: #0b5ed7;
+        }
+
+        @media (max-width: 768px) {
+            .thumbnail-container, .photos-container {
+                float: none;
+                width: 100%;
+                padding: 0;
+                margin-bottom: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+   
+{% include 'customer/nav3.html' %}
+    <div class="product-container ">
+        <!-- Thumbnail (Left Upper) -->
+         <div class="row gap-1 align-items-stretch justify-content-around" style="background-color: ;">
+            <!-- Live Stream or Thumbnail -->
+            <div class="col-md-6 card p-2 " style="background-color: #f8f9fa;">
+                <div class="h-100">
+                    {% if live_stream %}
+                        <video id="video-player" class="video-js vjs-default-skin w-100 h-auto rounded" controls autoplay playsinline>
+                            <source src="http://127.0.0.1:8080/hls/{{ live_stream.stream_key }}/index.m3u8" type="application/x-mpegURL" />
+                            <p class="vjs-no-js">Please enable JavaScript to view this live stream.</p>
+                        </video>
+                    {% else %}
+                        <img src="{% static 'customer/images/nolive.webp' %}" alt="{{ product.name }}" class="img-fluid rounded shadow-sm" />
+                        <p class="mt-2 text-muted">Sale Starts: {{ product.sell_date_time|date:"d M Y, h:i A" }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Product Photo -->
+            <div class="col-md-5 card p-2" style="background-color: #f8f9fa;">
+                <div class="h-100">
+                    <img src="{{ product.photo.url|default:'/static/default-product.jpg' }}" alt="{{ product.name }}" class="img-fluid rounded shadow-sm w-100" style="max-height: 400px; object-fit: cover;" />
+                </div>
+            </div>
+        </div>
+
+        
+
+        <!-- Details and Button (Below) -->
+        <div class="details-container">
+            <div class="product-details">
+                <h2>{{ product.name }}</h2>
+                <p><strong>Weight:</strong> {{ product.weight }} kg</p>
+                <p><strong>Description:</strong> {{ product.description }}</p>
+                <p><strong>Seller:</strong> {{ product.seller.business_name }}</p>
+                <p><strong>Available:</strong> {{ product.sell_date_time|date:"d M Y, h:i A" }}</p>
+                <form action="{% url 'customer:buy_now' product.id %}" method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="product_id" value="{{ product.id }}" />
+                    <button type="submit" class="btn btn-primary">
+                        {% if is_today %}Order Now{% else %}Prebook{% endif %}
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+   
+
+    <!-- Video.js Scripts (only if live stream exists) -->
+    {% if live_stream %}
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/video.js/7.20.3/video.min.js"></script>
+    <script>
+        var player = videojs("video-player", {
+            controls: true,
+            autoplay: true,
+            preload: "auto",
+            liveui: true,
+            html5: {
+                vhs: {
+                    enableLowInitialPlaylist: true,
+                    liveSyncDurationCount: 1,
+                    liveMaxLatencyDurationCount: 2,
+                    experimentalBufferBasedABR: true,
+                },
+            },
+        });
+
+        player.on("error", () => {
+            const error = player.error();
+            console.error(`Error: ${error.message} (Code ${error.code})`);
+        });
+    </script>
+    {% endif %}
+</body>
+
+</html>
+
+
+
+    
